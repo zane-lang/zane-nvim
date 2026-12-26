@@ -2,6 +2,8 @@ name: CI
 
 # Installs the Zane parser the way a user does, through nvim-treesitter from
 # zane-lang/compiler, and checks highlighting, zane-bound? and :checkhealth.
+# Separate steps test the language server client, indentation and the failure
+# paths.
 # The grammar and queries come from the compiler, so a scheduled run also
 # catches a compiler change that breaks the plugin.
 on:

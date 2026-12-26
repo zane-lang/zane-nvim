@@ -2,7 +2,8 @@
 -- `zane-bound?` query predicate, the parser's registration with
 -- nvim-treesitter, which downloads the grammar and queries from
 -- zane-lang/compiler and builds the parser, and the language server, which
--- `zane lsp` starts. indent/zane.lua and lua/zane/indent.lua indent.
+-- `zane lsp` starts. Indentation is in indent/zane.lua and
+-- lua/zane/indent.lua.
 local M = {}
 
 M.config = {

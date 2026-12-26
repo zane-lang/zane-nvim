@@ -121,6 +121,14 @@ vim.api.nvim_feedkeys(vim.keycode("A<CR>y Float;"), "tx", false)
 expect("nvim-treesitter's indentexpr, which has no Zane query, is replaced",
   { "type Pos = struct {", "\tx Float;", "\ty Float;", "}" })
 
+open({ "f(", "a", ")" })
+vim.cmd("silent write")
+vim.cmd("silent normal! gg=G")
+vim.fn.writefile({ "f();", "\ta", "b" }, vim.api.nvim_buf_get_name(0))
+vim.cmd("silent edit!")
+vim.cmd("silent normal! gg=G")
+expect("a file reloaded from disk is read again", { "f();", "a", "b" })
+
 -- 20000 lines, which would take minutes if each line read the file again.
 io.stdout:write("== a long file indents quickly\n")
 local long = {}

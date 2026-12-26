@@ -78,6 +78,9 @@ jobs:
       - name: Test the language server client
         run: nvim --headless -u NONE -l tests/lsp.lua
 
+      - name: Test indentation
+        run: nvim --headless -u NONE -l tests/indent.lua
+
       # Fresh directories again: these must run with no parser installed.
       - name: Test the failure paths
         run: |

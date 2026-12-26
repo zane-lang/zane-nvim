@@ -11,6 +11,9 @@ language:
   downloads the grammar and highlight queries from `zane-lang/compiler`, builds
   the parser and installs both. The plugin starts that install the first time
   a Zane file is opened without a parser;
+- new lines are indented to the depth of the open brackets, and `=` indents
+  existing ones. This works without the parser, and uses your `shiftwidth` and
+  `expandtab`;
 - the Zane language server starts for them, through `zane lsp`: the
   compiler's own diagnostics, hover, go-to-definition, references, rename,
   completion, document symbols and semantic highlighting.
@@ -103,7 +106,8 @@ nvim-treesitter, then checks highlighting, parameter uses and
 `:checkhealth zane`; `tests/failures.lua` checks the plugin's behaviour without
 nvim-treesitter and after a failed install; `tests/lsp.lua` checks how the
 language server starts and stops, with `tests/stub_server.lua` standing in for
-`zane lsp`, and needs neither zane nor nvim-treesitter. CI runs all three on every pull request and every push to `main`,
+`zane lsp`, and needs neither zane nor nvim-treesitter; `tests/indent.lua`
+checks indentation and needs neither as well. CI runs all four on every pull request and every push to `main`,
 and daily against the compiler's `main`. To run it locally, with Neovim, the Tree-sitter
 CLI and a C compiler installed:
 

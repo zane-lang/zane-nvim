@@ -13,7 +13,8 @@ language:
   a Zane file is opened without a parser;
 - new lines are indented to the depth of the open brackets, and `=` indents
   existing ones. This works without the parser, and uses your `shiftwidth` and
-  `expandtab`;
+  `expandtab`. `=` keeps the whitespace inside a multi-line string, except on
+  lines of only whitespace, which Neovim empties without asking the plugin;
 - the Zane language server starts for them, through `zane lsp`: the
   compiler's own diagnostics, hover, go-to-definition, references, rename,
   completion, document symbols and semantic highlighting.

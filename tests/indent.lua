@@ -85,6 +85,13 @@ formatted("an expression after => or = indents", {
   "\treturn Unit();",
   "}",
 })
+formatted("a comparison operator does not indent the next line", {
+  "f(a ==",
+  "\tb, c <=",
+  "\td, e >=",
+  "\tf, g ~=",
+  "\th);",
+})
 formatted("a closing bracket without a pair is ignored", {
   "Unit main() {",
   "\tf(a]);",
@@ -98,6 +105,22 @@ open({ "Unit main() {", 'a String = "first {', "  second", ' third";', "b();", "
 vim.cmd("silent normal! gg=G")
 expect("the lines inside a string keep their whitespace",
   { "Unit main() {", '\ta String = "first {', "  second", ' third";', "\tb();", "}" })
+
+for _, expandtab in ipairs({ false, true }) do
+  local unit = expandtab and "    " or "\t"
+  open({ "f({", 'a = "', "    spaces", "\ttab", '\t";', "    b();", "\tc();", "});" })
+  vim.bo.expandtab = expandtab
+  vim.cmd("silent normal! gg=G")
+  expect("the tabs and spaces inside a string stay, with expandtab = " .. tostring(expandtab),
+    { "f({", unit .. 'a = "', "    spaces", "\ttab", '\t";', unit .. "b();", unit .. "c();", "});" })
+  vim.wait(50)
+  assert(not vim.bo.preserveindent, "preserveindent stayed on")
+end
+
+open({ 'a = "', "    spaces" })
+vim.cmd("silent normal! gg=G")
+vim.wait(50)
+assert(not vim.bo.preserveindent, "preserveindent stayed on after a string at the end")
 
 open({ "f(", "a", ")" })
 vim.cmd("silent normal! gg=G")

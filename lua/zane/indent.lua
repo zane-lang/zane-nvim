@@ -64,7 +64,8 @@ local function advance(state, text, lnum)
   end
   local continues = state.continues
   if code:find("%S") then
-    continues = not in_string and code:find("=>?%s*$") ~= nil
+    -- The character before the `=` excludes `==`, `~=`, `<=` and `>=`.
+    continues = not in_string and (" " .. code):find("[^=~<>]=>?%s*$") ~= nil
   end
   return { open = open, in_string = in_string, continues = continues }
 end
@@ -128,9 +129,34 @@ function M.get(lnum)
   return state.continues and indent + width or indent
 end
 
--- The value of 'indentexpr'.
+-- The buffers whose 'preserveindent' is on only for a line inside a string.
+local preserving = {}
+
+local function stop_preserving(buf)
+  if preserving[buf] then
+    preserving[buf] = nil
+    if vim.api.nvim_buf_is_valid(buf) then
+      vim.bo[buf].preserveindent = false
+    end
+  end
+end
+
+-- The value of 'indentexpr'. For -1, Neovim keeps a line's width but still
+-- rewrites its tabs or spaces to fit 'expandtab', which would change a string's
+-- value. 'preserveindent' prevents that, and is on for such a line alone.
 function M.expr()
-  return M.get(vim.v.lnum)
+  local buf = vim.api.nvim_get_current_buf()
+  local indent = M.get(vim.v.lnum)
+  if indent ~= -1 then
+    stop_preserving(buf)
+  elseif not vim.bo[buf].preserveindent then
+    vim.bo[buf].preserveindent = true
+    preserving[buf] = true
+    vim.schedule(function()
+      stop_preserving(buf)
+    end)
+  end
+  return indent
 end
 
 M.indentexpr = "v:lua.require'zane.indent'.expr()"
